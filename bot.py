@@ -5,6 +5,7 @@ import os
 import requests
 import json
 import io
+import asyncio
 
 load_dotenv()
 
@@ -41,6 +42,11 @@ class playmodal(discord.ui.Modal, title="Play"):
                 after=lambda e: print("error: ", e)
             )
             await interaction.response.send_message("done")
+            await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.listening, name=f"{number}"))
+            while voice.is_playing() or voice.is_paused():
+                await asyncio.sleep(1)
+
+            await bot.change_presence(activity=None)
         else:
             await interaction.response.send_message("enter a upload from the present not the future")
           
@@ -93,5 +99,15 @@ async def play(interaction: discord.Interaction):
      count=str(data["count"])
      await interaction.response.send_modal(playmodal(count))
 
+
+@bot.tree.command(name="stop", description="stop the sound")
+async def stop(interaction: discord.Interaction):
+    voice = interaction.guild.voice_client
+    voice.stop()
+    await interaction.response.send_message("done")
+
+@bot.tree.command(name="upload", description="upload your own sound")
+async def stop(interaction: discord.Interaction):
+    await interaction.response.send_message("upload it at: https://publicinternetsoundstorage.net and listen it in the bot")  
 
 bot.run(os.environ.get("HEYYOUKEEPTHISDISCORDTOKENSAFE"))
