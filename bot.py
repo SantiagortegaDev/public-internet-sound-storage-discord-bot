@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 import os
 import requests
 import json
+import io
 
 load_dotenv()
 
@@ -15,6 +16,7 @@ bot = commands.Bot(command_prefix=None, intents=intents)
 class playmodal(discord.ui.Modal, title="Play"):
     def __init__(self, count):
        super().__init__()
+       self.count= count
        display=discord.ui.TextDisplay(content=f"-# **{count} Uploads**")
        self.number = discord.ui.TextInput(label=f"{count} Uploads", placeholder="Enter number...", required=False)
        display2= discord.ui.TextDisplay(content="-# Try 1")
@@ -23,7 +25,25 @@ class playmodal(discord.ui.Modal, title="Play"):
        self.add_item(display2)
     async def on_submit(self, interaction: discord.Interaction):
         number = self.number.value
-        await interaction.response.send_message(f"{number}")
+        if not number.isdigit():
+            await interaction.response.send_message("write a number not a string")
+        if int(number) <= int(self.count):
+            voice = interaction.guild.voice_client
+            voice.stop()
+            data = requests.get(f"https://piss-api.towbinr.workers.dev/api/audio/{number}", headers={
+                "Origin": "https://publicinternetsoundstorage.net",
+                "Referer": "https://publicinternetsoundstorage.net/"
+            })
+            print(data.status_code, data.headers.get("content-type"), len(data.content))
+            audio = io.BytesIO(data.content)
+            voice.play(
+                discord.FFmpegPCMAudio(audio, pipe=True, options="-vn"),
+                after=lambda e: print("error: ", e)
+            )
+            await interaction.response.send_message("done")
+        else:
+            await interaction.response.send_message("enter a upload from the present not the future")
+          
 
 @bot.event
 async def on_ready():
