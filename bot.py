@@ -3,6 +3,7 @@ from discord.ext import commands
 from dotenv import load_dotenv
 import os
 import requests
+import json
 
 load_dotenv()
 
@@ -10,6 +11,19 @@ intents = discord.Intents.default()
 intents.members = True
 
 bot = commands.Bot(command_prefix=None, intents=intents)
+
+class playmodal(discord.ui.Modal, title="Play"):
+    def __init__(self, count):
+       super().__init__()
+       display=discord.ui.TextDisplay(content=f"-# **{count} Uploads**")
+       self.number = discord.ui.TextInput(label=f"{count} Uploads", placeholder="Enter number...", required=False)
+       display2= discord.ui.TextDisplay(content="-# Try 1")
+       #self.add_item(display)
+       self.add_item(self.number)
+       self.add_item(display2)
+    async def on_submit(self, interaction: discord.Interaction):
+        number = self.number.value
+        await interaction.response.send_message(f"{number}")
 
 @bot.event
 async def on_ready():
@@ -28,6 +42,8 @@ async def join(interaction: discord.Interaction):
           await interaction.response.send_message("hey, i know the owner of this server, give me perms to join")
        if voicebot.is_connected():
           await interaction.response.send_message("done")   
+       else:
+          await interaction.response.send_message("hey, ummmm, this is weird, but... it's seems that an error happend, try again, you know")
        
 @bot.tree.command(name="kick", description="get out of my voice channel")
 async def kick(interaction: discord.Interaction):
@@ -37,6 +53,25 @@ async def kick(interaction: discord.Interaction):
    else:
       voicebot=await voice.disconnect()
       await interaction.response.send_message("done")
-   
+
+@bot.tree.command(name="playlist", description="create and see your playlist")
+async def playlist(interaction: discord.Interaction):
+   await interaction.response.send_message("just write it down in a notebook, the idea is to stop the algorithms to take control")
+
+@bot.tree.command(name="play", description="play a sound")
+async def play(interaction: discord.Interaction):
+   voice = interaction.guild.voice_client
+   if voice is None:
+      await interaction.response.send_message("fun fact: to play music i need to be in a channel")
+   else:   
+     headers = {
+         "Origin": "https://publicinternetsoundstorage.net",
+         "Referer": "https://publicinternetsoundstorage.net/"
+     }
+     data=requests.get("https://piss-api.towbinr.workers.dev/api/count", headers=headers)
+     data= data.json()
+     count=str(data["count"])
+     await interaction.response.send_modal(playmodal(count))
+
 
 bot.run(os.environ.get("HEYYOUKEEPTHISDISCORDTOKENSAFE"))
