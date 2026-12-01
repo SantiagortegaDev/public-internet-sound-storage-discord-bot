@@ -42,6 +42,10 @@ cd public-internet-sound-storage-discord-bot
 ```
 pip install requirements.txt
 ```
+if you didn't have ffmpeg already installed
+```
+apt install ffmpeg
+```
 
 remember to place your discord token in the .env like the .env.example
 
