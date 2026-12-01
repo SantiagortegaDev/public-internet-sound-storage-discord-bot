@@ -25,6 +25,30 @@ it's simple like the website
 yes, with emojis
 ![messages](assets/messages.png)
 
-also if you visit the website, updload any mp3 then check your audio number and enter it in the bot you can listen it!
+also if you visit the website, upload any mp3 then check your audio number and enter it in the bot you can listen it!
 
 https://publicinternetsoundstorage.net
+
+## host it yourself
+
+```
+git clone https://github.com/SantiagortegaDev/public-internet-sound-storage-discord-bot.git
+```
+
+```
+cd public-internet-sound-storage-discord-bot
+```
+
+```
+pip install requirements.txt
+```
+
+remember to place your discord token in the .env like the .env.example
+
+```
+nano .env
+```
+
+```
+python bot.py
+```
