@@ -6,6 +6,7 @@ import requests
 import json
 import io
 import asyncio
+import random
 
 load_dotenv()
 
@@ -37,8 +38,8 @@ class playmodal(discord.ui.Modal, title="Play"):
             })
             print(data.status_code, data.headers.get("content-type"), len(data.content))
             audio = io.BytesIO(data.content)
-            voice.play(
-                discord.FFmpegPCMAudio(audio, pipe=True, options="-vn"),
+            voice.play(discord.PCMVolumeTransformer(
+                discord.FFmpegPCMAudio(audio, pipe=True, options="-vn")),
                 after=lambda e: print("error: ", e)
             )
             await interaction.response.send_message("done")
@@ -109,5 +110,42 @@ async def stop(interaction: discord.Interaction):
 @bot.tree.command(name="upload", description="upload your own sound")
 async def stop(interaction: discord.Interaction):
     await interaction.response.send_message("upload it at: https://publicinternetsoundstorage.net and listen it in the bot")  
+
+@bot.tree.command(name="volume", description="it's too loud man")
+async def volume(interaction: discord.Interaction, level: int):
+    interaction.guild.voice_client.source.volume = level / 100
+    await interaction.response.send_message("done")
+
+@bot.tree.command(name="random", description="plays a random sound")
+async def random2(interaction: discord.Interaction):
+   voice = interaction.guild.voice_client
+   if voice is None:
+      await interaction.response.send_message("voice channel, you know? v-o-i-c-e c-h-a-n-n-e-l")
+   else:   
+     headers = {
+         "Origin": "https://publicinternetsoundstorage.net",
+         "Referer": "https://publicinternetsoundstorage.net/"
+     }
+     data=requests.get("https://piss-api.towbinr.workers.dev/api/count", headers=headers)
+     data= data.json()
+     count=str(data["count"])
+     voice.stop()
+     number= random.randint(1, int(count))
+     data = requests.get(f"https://piss-api.towbinr.workers.dev/api/audio/{number}", headers={
+         "Origin": "https://publicinternetsoundstorage.net",
+         "Referer": "https://publicinternetsoundstorage.net/"
+     })
+     print(data.status_code, data.headers.get("content-type"), len(data.content))
+     audio = io.BytesIO(data.content)
+     voice.play(discord.PCMVolumeTransformer(
+         discord.FFmpegPCMAudio(audio, pipe=True, options="-vn")),
+         after=lambda e: print("error: ", e)
+     )
+     await interaction.response.send_message("done")
+     await bot.change_presence(activity=discord.Activity(type=discord.ActivityType.listening, name=f"{number}"))
+     while voice.is_playing() or voice.is_paused():
+         await asyncio.sleep(1)
+     
+     await bot.change_presence(activity=None)
 
 bot.run(os.environ.get("HEYYOUKEEPTHISDISCORDTOKENSAFE"))
